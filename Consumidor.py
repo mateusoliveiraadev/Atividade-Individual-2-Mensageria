@@ -1,4 +1,6 @@
-import json, os, boto3
+import json
+import os 
+import boto3
 
 sqs = boto3.client(
     "sqs", endpoint_url="http://localhost:9324", region_name="us-east-1",
