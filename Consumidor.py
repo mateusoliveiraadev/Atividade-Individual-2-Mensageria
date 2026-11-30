@@ -19,7 +19,6 @@ while True:
     for m in resp.get("Messages", []):
         try:
             processar(json.loads(m["Body"]))
-            # só apaga DEPOIS de processar com sucesso
             sqs.delete_message(QueueUrl=url, ReceiptHandle=m["ReceiptHandle"])
         except Exception as e:
             print(os.getpid(), "falhou; volta para a fila:", e, m.get("Attributes"), flush=True)
