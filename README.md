@@ -107,3 +107,11 @@ Ao ser recebida, a mensagem some para os demais consumidores por 15 s. A inváli
 - Visibility timeout: https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
 - Filas padrão: https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html
 - Filas de mensagens mortas: https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+
+- Crie o repositório e coloque os cinco arquivos na raiz, mais a pasta evidencias/.
+Suba o ElasticMQ: docker run --rm -p 9324:9324 softwaremill/elasticmq-native.
+Em outro terminal (Git Bash ou WSL), rode ./rodar_evidencias.sh. Ele cria a fila com visibility timeout de 15 s e roda um consumidor e depois dois. Ele também mostra a inválida voltando e salva tudo em evidencias/*.txt.
+Tire prints dos terminais (fila no ar, produtor, consumidor único, dois consumidores, inválida reaparecendo) e salve em evidencias/.
+Preencha [SEU NOME], [MATRÍCULA] e [TURMA] nos dois arquivos de texto, e a linha "Como validei" no README.
+Na resposta 2, ajuste o texto ao que você viu nos seus logs, por exemplo quais guias cada PID processou.
+Grave o vídeo de até 3 minutos mostrando a fila, os dois consumidores e a inválida voltando. O enunciado exige o vídeo, mesmo você não querendo que eu o faça.
