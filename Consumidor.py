@@ -1,5 +1,5 @@
 import json
-import os 
+import os  
 import boto3
 
 sqs = boto3.client(
