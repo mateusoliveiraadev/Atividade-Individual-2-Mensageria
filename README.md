@@ -3,8 +3,7 @@
 # Mensageria com fila compatível com SQS — Atividade individual 2
 
 **Disciplina:** Infraestrutura de Software (ADS, CESAR School, 2026.2)
-**Autor(a):** [SEU NOME]
-**Vídeo de demonstração (até 3 min):** [LINK DO VÍDEO]
+**Autor(a):** Mateus Felipe de Souza Oliveira
 **Caminho adotado:** A — ElasticMQ rodando localmente em Docker (nenhuma conta de nuvem foi usada).
 
 ## Visão geral
