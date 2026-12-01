@@ -98,8 +98,8 @@ Ao ser recebida, a mensagem some para os demais consumidores por 15 s. A inváli
 
 ## Uso de IA
 - **Ferramenta:** Claude (Anthropic).
-- **Finalidade:** base do código do produtor e do consumidor, organização do repositório, scripts, comandos em PowerShell e rascunho deste README e das respostas.
-- **Validação:** [DESCREVER o que foi feito de fato: execução local, conferência dos prints, ajuste das respostas conforme os logs].
+- **Finalidade:** Organização dos arquivos do repositório, elaboração dos scripts para configurar a fila, adaptação dos comandos para o PowerShell, orientação durante as etapas de execução e correção de problemas no ambiente, além da construção do README e elaboração das respostas.
+- **Validação:** Executei todos os testes localmente no Windows, utilizando o PowerShell, e analisei os resultados registrados nos prints da pasta `evidencias/`. Verifiquei a geração das guias, o processamento por dois consumidores e o retorno da mensagem inválida em intervalos de aproximadamente 15 segundos. Também comparei os resultados obtidos com o comportamento esperado, conforme a documentação do SQS e do ElasticMQ.
 
 ## Fontes consultadas
 - ElasticMQ: https://github.com/softwaremill/elasticmq
