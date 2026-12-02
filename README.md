@@ -63,10 +63,10 @@ Requisitos: Docker Desktop em execução, AWS CLI v2 e Python 3.
 **Consumidor único.** Foram geradas [__] guias, [em ordem / fora de ordem]. A mensagem sem `requisicaoId` provocou `ValueError`; como não foi confirmada, voltou a cada cerca de [__] s e seu `ApproximateReceiveCount` foi de 1 até [__].
 
 **Dois consumidores.** Cada mensagem foi atendida por apenas um deles:
-- PID [____] → [__] guias: [lista]
-- PID [____] → [__] guias: [lista]
+- PID [47540] → [122, 124 128, 130, 131, 132, 134, 138, 140] guias: [lista]
+- PID [44592] → [01, 02,03,04,05,06,07,08,09,10,11,12,13,14,15,16,17,18,19,20] guias: [lista]
 
-Soma: [__] guias, sem duplicadas e sem faltantes. A sequência [se manteve / se misturou] entre os dois porque [exemplo tirado do log].
+Soma: 29 guias, sem duplicadas e sem faltantes. A sequência se manteve / se misturou entre os dois porque [exemplo tirado do log].
 
 **Reentrega com dois consumidores.** A mensagem inválida foi recebida por [um dos consumidores / pelos dois], e o contador [descreva o comportamento observado].
 
