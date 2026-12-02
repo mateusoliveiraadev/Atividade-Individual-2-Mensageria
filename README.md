@@ -60,15 +60,15 @@ Requisitos: Docker Desktop em execução, AWS CLI v2 e Python 3.
 | `05-dois-consumidores.png` | Dois PIDs diferentes repartindo o trabalho |
 
 ## Resultados dos testes (completar com os meus logs)
-**Consumidor único.** Foram geradas [__] guias, [em ordem / fora de ordem]. A mensagem sem `requisicaoId` provocou `ValueError`; como não foi confirmada, voltou a cada cerca de [__] s e seu `ApproximateReceiveCount` foi de 1 até [__].
+**Consumidor único.** Foram geradas 20 guias, A mensagem sem `requisicaoId` provocou `ValueError`; como não foi confirmada, voltou a cada cerca de 15s e seu `ApproximateReceiveCount` foi de 1 até 20
 
 **Dois consumidores.** Cada mensagem foi atendida por apenas um deles:
-- PID [47540] → [122, 124 128, 130, 131, 132, 134, 138, 140] guias: [lista]
-- PID [44592] → [01, 02,03,04,05,06,07,08,09,10,11,12,13,14,15,16,17,18,19,20] guias: [lista]
+- PID [47540] → [122, 124 128, 130, 131, 132, 134, 138, 140] 
+- PID [44592] → [01, 02,03,04,05,06,07,08,09,10,11,12,13,14,15,16,17,18,19,20] 
 
-Soma: 29 guias, sem duplicadas e sem faltantes. A sequência se manteve / se misturou entre os dois porque [exemplo tirado do log].
+Soma: 29 guias, sem duplicadas e sem faltantes. A sequência se manteve / se misturou entre os dois porque se misturaram
 
-**Reentrega com dois consumidores.** A mensagem inválida foi recebida por [um dos consumidores / pelos dois], e o contador [descreva o comportamento observado].
+**Reentrega com dois consumidores.** A mensagem inválida foi recebida por um dos consumidores / pelos dois, e o contador crescendo. Ou seja: depois do visibility timeout ela volta para a fila como se fosse nova e qualquer consumidor livre pode recebê-la.
 
 ## Perguntas da atividade
 
@@ -76,7 +76,7 @@ Soma: 29 guias, sem duplicadas e sem faltantes. A sequência se manteve / se mis
 A remoção funciona como a confirmação de que o trabalho acabou. Enquanto ela não acontece, a mensagem apenas fica oculta e retorna se algo der errado. Se eu removesse antes e o consumidor falhasse no meio, o pedido sumiria sem aviso e a guia jamais seria emitida. Confirmando no final, o risco passa a ser repetir o trabalho, e não perdê-lo.
 
 **2. Como o trabalho se dividiu entre dois consumidores? Houve ordem? O que diz a documentação?**
-As mensagens foram distribuídas entre os dois processos, cada uma indo para um só ([__] e [__] guias na minha execução), o que eleva a capacidade de processamento. Não houve ordem global: cada consumidor avança no próprio ritmo e as guias aparecem misturadas. Segundo a documentação do SQS, as filas padrão preservam a ordem apenas em "melhor esforço", sem garantia; quem precisa de ordem estrita deve usar fila FIFO.
+As mensagens foram distribuídas entre os dois processos, cada uma indo para um só (20 guias na minha execução), o que eleva a capacidade de processamento. Não houve ordem global: cada consumidor avança no próprio ritmo e as guias aparecem misturadas. Segundo a documentação do SQS, as filas padrão preservam a ordem apenas em "melhor esforço", sem garantia; quem precisa de ordem estrita deve usar fila FIFO.
 
 **3. O que a entrega "pelo menos uma vez" exige do consumidor? Como torná-lo idempotente?**
 Exige que receber a mesma mensagem duas vezes não gere efeito duplicado, o que pode ocorrer se o consumidor processar e falhar antes do delete, ou por duplicação da própria fila. Eu usaria o `requisicaoId` como chave: antes de emitir, verifico se a guia já existe e, se existir, apenas confirmo a mensagem. Com banco de dados, uma restrição de unicidade nesse campo (`INSERT ... ON CONFLICT DO NOTHING`) cobre até o caso de dois consumidores simultâneos.
@@ -90,7 +90,7 @@ def processar(pedido):
 ```
 
 **4. O que é o visibility timeout (com o exemplo da mensagem inválida) e para que serve a DLQ?**
-Ao ser recebida, a mensagem some para os demais consumidores por 15 s. A inválida sempre falha e nunca é confirmada, então, vencido o prazo, ela retorna à fila; por isso vi novas falhas a cada ~15 s, com o `ApproximateReceiveCount` aumentando (até [__]). Sem um limite, esse ciclo se repete indefinidamente e desperdiça processamento. A DLQ resolve isso: após `maxReceiveCount` tentativas (por exemplo 3), a mensagem é desviada para outra fila, onde pode ser investigada ou reprocessada. A DLQ era opcional e não foi implementada; por isso, nos testes, a inválida continuou voltando.
+Ao ser recebida, a mensagem some para os demais consumidores por 15 s. A inválida sempre falha e nunca é confirmada, então, vencido o prazo, ela retorna à fila; por isso vi novas falhas a cada ~15 s, com o `ApproximateReceiveCount` aumentando (até 20). Sem um limite, esse ciclo se repete indefinidamente e desperdiça processamento. A DLQ resolve isso: após `maxReceiveCount` tentativas (por exemplo 3), a mensagem é desviada para outra fila, onde pode ser investigada ou reprocessada. A DLQ era opcional e não foi implementada; por isso, nos testes, a inválida continuou voltando.
 
 **5. Chamada direta (síncrona) ou fila (assíncrona) no Rota Vital?**
 *O que se ganha com a fila:* o hospital não fica bloqueado nem é afetado se o serviço de guias estiver lento ou indisponível; picos de pedidos são absorvidos; dá para escalar adicionando consumidores; e os sistemas ficam independentes.
@@ -106,11 +106,3 @@ Ao ser recebida, a mensagem some para os demais consumidores por 15 s. A inváli
 - Visibility timeout: https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
 - Filas padrão: https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html
 - Filas de mensagens mortas: https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
-
-- Crie o repositório e coloque os cinco arquivos na raiz, mais a pasta evidencias/.
-Suba o ElasticMQ: docker run --rm -p 9324:9324 softwaremill/elasticmq-native.
-Em outro terminal (Git Bash ou WSL), rode ./rodar_evidencias.sh. Ele cria a fila com visibility timeout de 15 s e roda um consumidor e depois dois. Ele também mostra a inválida voltando e salva tudo em evidencias/*.txt.
-Tire prints dos terminais (fila no ar, produtor, consumidor único, dois consumidores, inválida reaparecendo) e salve em evidencias/.
-Preencha [SEU NOME], [MATRÍCULA] e [TURMA] nos dois arquivos de texto, e a linha "Como validei" no README.
-Na resposta 2, ajuste o texto ao que você viu nos seus logs, por exemplo quais guias cada PID processou.
-Grave o vídeo de até 3 minutos mostrando a fila, os dois consumidores e a inválida voltando. O enunciado exige o vídeo, mesmo você não querendo que eu o faça.
